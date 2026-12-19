@@ -40,6 +40,28 @@ func test_world_contains_required_interactives() -> void:
 	assert((world.get_node("UI/CoinCounter") as Label).text == "Coins: 0")
 	world.free()
 
+func test_world_camera_and_parallax_configuration() -> void:
+	var world_scene: PackedScene = load("res://scenes/world.tscn") as PackedScene
+	var world: World = world_scene.instantiate() as World
+	add_child(world)
+	await get_tree().process_frame
+	var camera: GameCamera = world.get_node("Camera") as GameCamera
+	assert(camera.follow_target == world.get_node("Player"))
+	assert(camera.process_callback == Camera2D.CAMERA2D_PROCESS_PHYSICS)
+	assert(camera.position_smoothing_enabled)
+	var scales: Array[float] = []
+	for layer_name: String in ["StarsLayer", "CloudsLayer", "FarMountainsLayer", "NearHillsLayer"]:
+		var layer: Parallax2D = world.get_node("Parallax/" + layer_name) as Parallax2D
+		var sprite: Sprite2D = layer.get_child(0) as Sprite2D
+		assert(sprite.texture != null)
+		assert(not sprite.centered)
+		assert(is_equal_approx(layer.repeat_size.x, sprite.texture.get_size().x))
+		scales.append(layer.scroll_scale.x)
+	assert(scales[0] < scales[1] and scales[1] < scales[2] and scales[2] < scales[3])
+	assert((world.get_node("Parallax/CloudsLayer") as Parallax2D).autoscroll.x > 0.0)
+	world.queue_free()
+	await get_tree().process_frame
+
 func test_coin_collection_increments_ui_counter() -> void:
 	var world_scene: PackedScene = load("res://scenes/world.tscn") as PackedScene
 	var world: World = world_scene.instantiate() as World

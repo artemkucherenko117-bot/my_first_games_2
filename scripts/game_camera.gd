@@ -25,7 +25,6 @@ func _ready() -> void:
 		current_mode = Mode.FOLLOW_NODE
 		target_node = start_target
 	global_position = _get_destination()
-	position_smoothing_enabled = false
 
 
 func _physics_process(delta: float) -> void:
