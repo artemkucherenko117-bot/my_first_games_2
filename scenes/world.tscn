@@ -12,8 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/acid_pool.tscn" id="11_acid"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="17_hud"]
 [ext_resource type="PackedScene" path="res://scenes/damage_zone.tscn" id="18_damage_zone"]
-[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="17_hud"]
-[ext_resource type="PackedScene" path="res://scenes/damage_zone.tscn" id="18_damage_zone"]
+[ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="19_dummy"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="12_world_script"]
 [ext_resource type="Script" path="res://scripts/game_camera.gd" id="13_game_camera"]
 [ext_resource type="Script" path="res://scripts/intro_camera.gd" id="14_intro_camera"]
@@ -150,6 +149,15 @@ z_index = 12
 position = Vector2(1376, 560)
 z_index = 12
 
+[node name="TrainingDummyA" parent="." instance=ExtResource("19_dummy")]
+position = Vector2(384, 352)
+
+[node name="TrainingDummyB" parent="." instance=ExtResource("19_dummy")]
+position = Vector2(1056, 320)
+
+[node name="TrainingDummyC" parent="." instance=ExtResource("19_dummy")]
+position = Vector2(1584, 400)
+
 [node name="Camera" type="Camera2D" parent="."]
 process_callback = 0
 limit_left = -64
@@ -187,12 +195,9 @@ position = Vector2(0, -32)
 
 [node name="DamageZoneStart" parent="." instance=ExtResource("18_damage_zone")]
 position = Vector2(448, 432)
-collision_layer = 1
 
 [node name="DamageZoneBridge" parent="." instance=ExtResource("18_damage_zone")]
 position = Vector2(896, 336)
-collision_layer = 1
 
 [node name="DamageZoneRight" parent="." instance=ExtResource("18_damage_zone")]
 position = Vector2(1488, 432)
-collision_layer = 1

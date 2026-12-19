@@ -12,10 +12,16 @@ func start_flyby() -> void:
 		return
 	player.set_movement_enabled(false)
 	path_follow.progress_ratio = 0.0
+	var game_camera: GameCamera = get_node("../Camera") as GameCamera
+	game_camera.enabled = false
+	GameCamera.lock_to_node(path_follow, 100.0)
+	game_camera.force_update_scroll()
 	GameCamera.lock_to_node(path_follow, 100.0)
 	var tween: Tween = create_tween()
 	tween.tween_property(path_follow, "progress_ratio", 1.0, fly_time)
 	await tween.finished
 	GameCamera.unlock_node(3.0)
+	game_camera.enabled = true
+	game_camera.force_update_scroll()
 	if is_instance_valid(player):
 		player.set_movement_enabled(true)

@@ -1,45 +1,40 @@
 class_name Player
 extends CharacterBody2D
 
-## Практическое задание №2 по GDScript 2.0 (Godot 4).
-## Игрок с анимациями (AnimatedSprite2D) и простой машиной состояний (State Machine).
-## Строгая статическая типизация применена ко всем переменным, параметрам и возвратам.
-
-# ---------------------------------------------------------------------------
-# Состояния героя
-# ---------------------------------------------------------------------------
 enum State { IDLE, RUN, JUMP, FALL }
 
-# ---------------------------------------------------------------------------
-# Настройки движения
-# ---------------------------------------------------------------------------
-const SPEED: float = 220.0          # Горизонтальная скорость, px/сек
-const JUMP_VELOCITY: float = -600.0 # Сила прыжка (отрицательная — вверх), px/сек (~183 px высоты)
+const SPEED: float = 220.0
+const JUMP_VELOCITY: float = -600.0
 const DEFAULT_GRAVITY: float = 980.0
+const ATTACK_WINDUP: float = 0.08
+const ATTACK_ACTIVE: float = 0.18
+const ATTACK_COOLDOWN: float = 0.32
 
-## Гравитация берётся из настроек проекта (Project Settings -> Physics -> 2D),
-## а если она там не задана — используется DEFAULT_GRAVITY.
 var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravity", DEFAULT_GRAVITY))
-
-# ---------------------------------------------------------------------------
-# Текущее состояние героя
-# ---------------------------------------------------------------------------
 var current_state: State = State.IDLE
 var movement_enabled: bool = true
+var facing_direction: float = 1.0
+var attack_in_progress: bool = false
+var attack_serial: int = 0
 
-# ---------------------------------------------------------------------------
-# Ссылки на дочерние узлы
-# ---------------------------------------------------------------------------
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var wallet: WalletComponent = $WalletComponent
 @onready var health: HealthComponent = $HealthComponent
-
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var hurtbox: Hurtbox = $Hurtbox
+@onready var knockback_component: KnockbackComponent = $KnockbackComponent
+@onready var attack_hitbox: Hitbox = $AttackHitbox
+@onready var slash_sprite: Sprite2D = $AttackHitbox/SlashSprite
 
 
-# ---------------------------------------------------------------------------
-# Главный физический цикл
-# ---------------------------------------------------------------------------
+func _ready() -> void:
+	hurtbox.health_component = health
+	hurtbox.knockback_component = knockback_component
+	knockback_component.configure(self, hurtbox)
+	health.died.connect(_on_died)
+	hurtbox.hit_received.connect(_on_player_hit_received)
+
+
 func set_movement_enabled(enabled: bool) -> void:
 	movement_enabled = enabled
 	if not enabled:
@@ -54,78 +49,107 @@ func _physics_process(delta: float) -> void:
 		update_state(0.0)
 		play_animation()
 		return
+	if knockback_component.is_knocked_back:
+		attack_serial += 1
+		attack_in_progress = false
+		attack_hitbox.disable_hitbox()
+		slash_sprite.visible = false
+		velocity.x = knockback_component.knockback_velocity.x
+		move_and_slide()
+		update_state(0.0)
+		play_animation()
+		return
 	handle_jump()
-
 	var direction: float = Input.get_axis("move_left", "move_right")
 	handle_movement(direction)
-
-	move_and_slide()
-
+	if not is_zero_approx(direction):
+		facing_direction = signf(direction)
 	handle_flip(direction)
+	if Input.is_action_just_pressed("attack") and not attack_in_progress:
+		_start_attack()
+	move_and_slide()
 	update_state(direction)
 	play_animation()
 
 
-# ---------------------------------------------------------------------------
-# Гравитация: действует только когда герой не на полу
-# ---------------------------------------------------------------------------
+func _start_attack() -> void:
+	attack_in_progress = true
+	attack_serial += 1
+	var attack_id: int = attack_serial
+	_attack_sequence(attack_id)
+
+
+func _attack_sequence(attack_id: int) -> void:
+	await get_tree().create_timer(ATTACK_WINDUP).timeout
+	if attack_id != attack_serial or knockback_component.is_knocked_back:
+		return
+	attack_hitbox.scale.x = facing_direction
+	attack_hitbox.collision_mask = 4
+	attack_hitbox.hit_hurtboxes.clear()
+	slash_sprite.visible = true
+	attack_hitbox.enable_hitbox()
+	await get_tree().create_timer(ATTACK_ACTIVE).timeout
+	attack_hitbox.disable_hitbox()
+	slash_sprite.visible = false
+	if attack_id != attack_serial:
+		return
+	await get_tree().create_timer(ATTACK_COOLDOWN).timeout
+	if attack_id == attack_serial:
+		attack_in_progress = false
+
+
 func apply_gravity(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += gravity * delta
 
 
-# ---------------------------------------------------------------------------
-# Прыжок: только при нажатии кнопки и только с пола
-# ---------------------------------------------------------------------------
 func handle_jump() -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
 
-# ---------------------------------------------------------------------------
-# Горизонтальное движение: direction лежит в диапазоне [-1.0, 1.0]
-# ---------------------------------------------------------------------------
 func handle_movement(direction: float) -> void:
 	velocity.x = direction * SPEED
 
 
-# ---------------------------------------------------------------------------
-# Разворот спрайта (и смещения коллизии) по направлению движения
-# ---------------------------------------------------------------------------
 func handle_flip(direction: float) -> void:
-	if direction == 0.0:
+	if is_zero_approx(direction):
 		return
-
 	var facing_right: bool = direction > 0.0
 	animated_sprite.flip_h = not facing_right
-
-	# Если CollisionShape2D смещён от центра узла, зеркалим его смещение по X,
-	# чтобы коллизия всегда совпадала с видимой частью спрайта.
 	collision_shape.position.x = absf(collision_shape.position.x) * (1.0 if facing_right else -1.0)
+	attack_hitbox.position.x = absf(attack_hitbox.position.x) * (1.0 if facing_right else -1.0)
 
 
-# ---------------------------------------------------------------------------
-# Определение текущего состояния
-# ---------------------------------------------------------------------------
 func update_state(direction: float) -> void:
 	if not is_on_floor():
-		# В воздухе: поднимаемся (velocity.y < 0) — прыжок, иначе — падение.
 		current_state = State.JUMP if velocity.y < 0.0 else State.FALL
 	else:
-		# На полу: движемся — бег, стоим — покой.
-		current_state = State.RUN if direction != 0.0 else State.IDLE
+		current_state = State.RUN if not is_zero_approx(direction) else State.IDLE
 
 
-# ---------------------------------------------------------------------------
-# Запуск анимации, соответствующей текущему состоянию
-# ---------------------------------------------------------------------------
 func play_animation() -> void:
+	if knockback_component.is_knocked_back:
+		animated_sprite.modulate = Color(1.0, 0.5, 0.5, 1.0) if Engine.get_physics_frames() % 6 < 3 else Color.WHITE
+	else:
+		animated_sprite.modulate = Color.WHITE
 	match current_state:
 		State.IDLE:
-			animated_sprite.play("idle")
+			animated_sprite.play(&"idle")
 		State.RUN:
-			animated_sprite.play("run")
+			animated_sprite.play(&"run")
 		State.JUMP:
-			animated_sprite.play("jump")
+			animated_sprite.play(&"jump")
 		State.FALL:
-			animated_sprite.play("fall")
+			animated_sprite.play(&"fall")
+
+
+func _on_player_hit_received(_damage: int, _knockback: Vector2) -> void:
+	attack_serial += 1
+	attack_in_progress = false
+	attack_hitbox.disable_hitbox()
+	slash_sprite.visible = false
+
+
+func _on_died() -> void:
+	get_tree().call_deferred("reload_current_scene")

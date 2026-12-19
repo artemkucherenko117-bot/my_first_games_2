@@ -1,0 +1,90 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/training_dummy.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/generated/training_dummy_sheet.png" id="2_sheet"]
+[ext_resource type="Script" path="res://scripts/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/knockback_component.gd" id="5_knockback"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="6_hitbox"]
+[ext_resource type="Script" path="res://scripts/health_bar.gd" id="7_health_bar"]
+[ext_resource type="Texture2D" path="res://assets/generated/heart_bar_under.png" id="8_under"]
+[ext_resource type="Texture2D" path="res://assets/generated/heart_bar_progress.png" id="9_progress"]
+
+[sub_resource type="AtlasTexture" id="DummyIdle"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="DummyHurt"]
+atlas = ExtResource("2_sheet")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="DummyDestroy"]
+atlas = ExtResource("2_sheet")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="CapsuleShape2D" id="DummyBodyShape"]
+radius = 12.0
+height = 48.0
+
+[sub_resource type="RectangleShape2D" id="DummyHurtShape"]
+size = Vector2(38, 48)
+
+[sub_resource type="RectangleShape2D" id="ContactHitShape"]
+size = Vector2(34, 40)
+
+[sub_resource type="SpriteFrames" id="DummyFrames"]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("DummyIdle")}], "loop": true, "name": &"idle", "speed": 6.0}, {"frames": [{"duration": 1.0, "texture": SubResource("DummyHurt")}], "loop": false, "name": &"hurt", "speed": 12.0}, {"frames": [{"duration": 1.0, "texture": SubResource("DummyDestroy")}], "loop": false, "name": &"destroy", "speed": 6.0}]
+
+[node name="TrainingDummy" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -18)
+shape = SubResource("DummyBodyShape")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -32)
+sprite_frames = SubResource("DummyFrames")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 3
+invulnerability_duration = 0.25
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -24)
+collision_layer = 4
+collision_priority = 4
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("DummyHurtShape")
+
+[node name="KnockbackComponent" type="Node" parent="."]
+script = ExtResource("5_knockback")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+position = Vector2(0, -18)
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("6_hitbox")
+active_by_default = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("ContactHitShape")
+
+[node name="HealthBar" type="TextureProgressBar" parent="."]
+position = Vector2(-24, -72)
+size = Vector2(48, 8)
+max_value = 3.0
+step = 0.01
+value = 3.0
+tint_under = Color(0.35, 0.3, 0.35, 1)
+texture_under = ExtResource("8_under")
+texture_progress = ExtResource("9_progress")
+script = ExtResource("7_health_bar")

@@ -7,10 +7,24 @@
 [ext_resource type="Texture2D" uid="uid://75uo57gj7sek" path="res://assets/player/fox_run.png" id="5_smehm"]
 [ext_resource type="Script" path="res://scripts/wallet_component.gd" id="6_wallet"]
 [ext_resource type="Script" path="res://scripts/health_component.gd" id="7_health"]
+[ext_resource type="Script" path="res://scripts/hurtbox.gd" id="8_hurtbox"]
+[ext_resource type="Script" path="res://scripts/knockback_component.gd" id="9_knockback"]
+[ext_resource type="Script" path="res://scripts/hitbox.gd" id="10_hitbox"]
+[ext_resource type="Texture2D" path="res://assets/generated/training_dummy_sheet.png" id="11_slash"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 radius = 16.0
 height = 64.0
+
+[sub_resource type="RectangleShape2D" id="PlayerHurtboxShape"]
+size = Vector2(32, 56)
+
+[sub_resource type="RectangleShape2D" id="PlayerAttackShape"]
+size = Vector2(48, 40)
+
+[sub_resource type="AtlasTexture" id="SlashTexture"]
+atlas = ExtResource("11_slash")
+region = Rect2(64, 0, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ur7pv"]
 atlas = ExtResource("2_qlg0r")
@@ -177,3 +191,34 @@ script = ExtResource("6_wallet")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("7_health")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -24)
+collision_layer = 2
+collision_priority = 2
+collision_mask = 0
+script = ExtResource("8_hurtbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("PlayerHurtboxShape")
+
+[node name="KnockbackComponent" type="Node" parent="."]
+script = ExtResource("9_knockback")
+
+[node name="AttackHitbox" type="Area2D" parent="."]
+position = Vector2(28, -24)
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("10_hitbox")
+damage = 1
+knockback_force = 260.0
+knockback_upward = -180.0
+active_by_default = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
+shape = SubResource("PlayerAttackShape")
+
+[node name="SlashSprite" type="Sprite2D" parent="AttackHitbox"]
+texture = SubResource("SlashTexture")
+centered = true
+visible = false
