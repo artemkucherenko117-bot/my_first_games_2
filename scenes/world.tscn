@@ -5,8 +5,14 @@
 [ext_resource type="Texture2D" uid="uid://xtvuk0jmr48c" path="res://assets/background/bg_clouds.png" id="5_clouds"]
 [ext_resource type="Texture2D" uid="uid://d2l001qro44n8" path="res://assets/background/bg_mountains.png" id="6_mountains"]
 [ext_resource type="TileSet" path="res://assets/tiles/meadow/meadow_tileset.tres" id="7_meadow"]
+[ext_resource type="PackedScene" path="res://scenes/objects/coin.tscn" id="8_coin"]
+[ext_resource type="PackedScene" path="res://scenes/objects/chest.tscn" id="9_chest"]
+[ext_resource type="PackedScene" path="res://scenes/objects/house.tscn" id="10_house"]
+[ext_resource type="PackedScene" path="res://scenes/objects/acid_pool.tscn" id="11_acid"]
+[ext_resource type="Script" path="res://scripts/world.gd" id="12_world_script"]
 
 [node name="World" type="Node2D"]
+script = ExtResource("12_world_script")
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="."]
 layer = -1
@@ -77,3 +83,56 @@ limit_bottom = 672
 limit_smoothed = true
 position_smoothing_enabled = true
 position_smoothing_speed = 6.0
+
+[node name="CoinStart" parent="." instance=ExtResource("8_coin")]
+position = Vector2(288, 320)
+
+[node name="CoinHill" parent="." instance=ExtResource("8_coin")]
+position = Vector2(560, 320)
+
+[node name="CoinBridge1" parent="." instance=ExtResource("8_coin")]
+position = Vector2(704, 352)
+
+[node name="CoinBridge2" parent="." instance=ExtResource("8_coin")]
+position = Vector2(768, 352)
+
+[node name="CoinBridge3" parent="." instance=ExtResource("8_coin")]
+position = Vector2(832, 352)
+
+[node name="CoinRight" parent="." instance=ExtResource("8_coin")]
+position = Vector2(1376, 320)
+
+[node name="CoinSecret" parent="." instance=ExtResource("8_coin")]
+position = Vector2(1792, 224)
+
+[node name="HiddenChest" parent="." instance=ExtResource("9_chest")]
+position = Vector2(1840, 400)
+z_index = 15
+
+[node name="House" parent="." instance=ExtResource("10_house")]
+position = Vector2(1760, 320)
+z_index = 5
+
+[node name="AcidPoolPit" parent="." instance=ExtResource("11_acid")]
+position = Vector2(752, 560)
+z_index = 12
+
+[node name="AcidPoolRight" parent="." instance=ExtResource("11_acid")]
+position = Vector2(1376, 560)
+z_index = 12
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="CoinCounter" type="Label" parent="UI"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -190.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(1, 0.91, 0.64, 1)
+theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.18, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 30
+text = "Coins: 0"
+horizontal_alignment = 2
