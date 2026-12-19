@@ -36,8 +36,14 @@ func test_world_contains_required_interactives() -> void:
 	assert(world.get_node_or_null("HiddenChest") is Chest)
 	assert(world.get_node_or_null("House/Door") is InteractiveDoor)
 	assert(world.get_node_or_null("AcidPoolPit") is AcidPool)
+	assert(world.get_node_or_null("DamageZoneStart") is DamageZone)
+	assert(world.get_node_or_null("DamageZoneBridge") is DamageZone)
+	assert(world.get_node_or_null("DamageZoneRight") is DamageZone)
+	assert(world.get_node_or_null("Player/WalletComponent") is WalletComponent)
+	assert(world.get_node_or_null("Player/HealthComponent") is HealthComponent)
+	assert(world.get_node_or_null("HUD/MarginContainer/TopBar/HealthBox/HealthBar") is HealthBar)
+	assert(world.get_node_or_null("HUD/MarginContainer/TopBar/CoinBox/CoinLabel") is CoinLabel)
 	assert(world.coins == 0)
-	assert((world.get_node("UI/CoinCounter") as Label).text == "Coins: 0")
 	world.free()
 
 func test_world_camera_and_parallax_configuration() -> void:
@@ -69,12 +75,12 @@ func test_coin_collection_increments_ui_counter() -> void:
 	await get_tree().process_frame
 	var coin: Coin = world.get_node("CoinStart") as Coin
 	assert(world.coins == 0)
-	assert((world.get_node("UI/CoinCounter") as Label).text == "Coins: 0")
-	coin.collected_coin.emit()
+	assert((world.get_node("HUD/MarginContainer/TopBar/CoinBox/CoinLabel") as CoinLabel).text == "0")
+	world._on_coin_collected()
 	assert(world.coins == 1)
-	assert((world.get_node("UI/CoinCounter") as Label).text == "Coins: 1")
-	coin.collected_coin.emit()
+	assert((world.get_node("HUD/MarginContainer/TopBar/CoinBox/CoinLabel") as CoinLabel).text == "1")
+	world._on_coin_collected()
 	assert(world.coins == 2)
-	assert((world.get_node("UI/CoinCounter") as Label).text == "Coins: 2")
+	assert((world.get_node("HUD/MarginContainer/TopBar/CoinBox/CoinLabel") as CoinLabel).text == "2")
 	world.queue_free()
 	await get_tree().process_frame

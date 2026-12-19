@@ -31,6 +31,9 @@ var movement_enabled: bool = true
 # Ссылки на дочерние узлы
 # ---------------------------------------------------------------------------
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var wallet: WalletComponent = $WalletComponent
+@onready var health: HealthComponent = $HealthComponent
+
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
 

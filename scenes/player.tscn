@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://3re4d4dx2ufk" path="res://assets/player/fox_idle.png" id="3_tuyoq"]
 [ext_resource type="Texture2D" uid="uid://c6inqw1twu17g" path="res://assets/player/fox_jump.png" id="4_fjrip"]
 [ext_resource type="Texture2D" uid="uid://75uo57gj7sek" path="res://assets/player/fox_run.png" id="5_smehm"]
+[ext_resource type="Script" path="res://scripts/wallet_component.gd" id="6_wallet"]
+[ext_resource type="Script" path="res://scripts/health_component.gd" id="7_health"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 radius = 16.0
@@ -169,3 +171,9 @@ shape = SubResource("CapsuleShape2D_player")
 sprite_frames = SubResource("SpriteFrames_player")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="WalletComponent" type="Node" parent="."]
+script = ExtResource("6_wallet")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("7_health")

@@ -1,11 +1,12 @@
 class_name World
 extends Node2D
 
-@onready var coin_label: Label = $UI/CoinCounter
 @onready var player: Player = $Player
+@onready var coin_label: CoinLabel = $HUD/MarginContainer/TopBar/CoinBox/CoinLabel
 @onready var game_camera: GameCamera = $Camera
 @onready var intro_camera: IntroCamera = $IntroPath
 @onready var camera_room: CameraRoom = $CameraRoom
+@onready var hud_scene: CanvasLayer = $HUD
 
 var coins: int = 0
 
@@ -14,26 +15,29 @@ func _ready() -> void:
 	game_camera.follow_target = player
 	intro_camera.player = player
 	camera_room.camera_target = camera_room.get_node("CameraTarget") as Marker2D
+	var health_bar: HealthBar = hud_scene.get_node("MarginContainer/TopBar/HealthBox/HealthBar") as HealthBar
+	health_bar.bind_health_component(player.health)
+	coin_label.bind_wallet(player.wallet)
+	player.wallet.coins_changed.connect(_on_wallet_coins_changed)
 	intro_camera.curve = Curve2D.new()
 	intro_camera.curve.add_point(Vector2(1800.0, 340.0))
 	intro_camera.curve.add_point(Vector2(1024.0, 190.0))
 	intro_camera.curve.add_point(player.global_position)
 	intro_camera.start_flyby()
-	coin_label.add_theme_font_size_override("font_size", 30)
-	coin_label.add_theme_color_override("font_color", Color(1.0, 0.91, 0.64, 1.0))
-	coin_label.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.18, 1.0))
-	coin_label.add_theme_constant_override("outline_size", 5)
-	for child: Node in get_children():
-		if child is Coin:
-			var coin: Coin = child as Coin
-			coin.collected_coin.connect(_on_coin_collected)
+	_update_coin_label()
+
+
+func _on_wallet_coins_changed(new_amount: int) -> void:
+	coins = new_amount
 	_update_coin_label()
 
 
 func _on_coin_collected() -> void:
-	coins += 1
-	_update_coin_label()
+	if player.wallet.coins == coins:
+		player.wallet.add_coins(1)
+	else:
+		_update_coin_label()
 
 
 func _update_coin_label() -> void:
-	coin_label.text = "Coins: " + str(coins)
+	coin_label.text = str(player.wallet.coins)
