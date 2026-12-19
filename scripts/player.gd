@@ -25,6 +25,7 @@ var gravity: float = float(ProjectSettings.get_setting("physics/2d/default_gravi
 # Текущее состояние героя
 # ---------------------------------------------------------------------------
 var current_state: State = State.IDLE
+var movement_enabled: bool = true
 
 # ---------------------------------------------------------------------------
 # Ссылки на дочерние узлы
@@ -36,8 +37,20 @@ var current_state: State = State.IDLE
 # ---------------------------------------------------------------------------
 # Главный физический цикл
 # ---------------------------------------------------------------------------
+func set_movement_enabled(enabled: bool) -> void:
+	movement_enabled = enabled
+	if not enabled:
+		velocity.x = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	apply_gravity(delta)
+	if not movement_enabled:
+		velocity.x = 0.0
+		move_and_slide()
+		update_state(0.0)
+		play_animation()
+		return
 	handle_jump()
 
 	var direction: float = Input.get_axis("move_left", "move_right")

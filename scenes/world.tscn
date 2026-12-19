@@ -10,6 +10,15 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/house.tscn" id="10_house"]
 [ext_resource type="PackedScene" path="res://scenes/objects/acid_pool.tscn" id="11_acid"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="12_world_script"]
+[ext_resource type="Script" path="res://scripts/game_camera.gd" id="13_game_camera"]
+[ext_resource type="Script" path="res://scripts/intro_camera.gd" id="14_intro_camera"]
+[ext_resource type="Script" path="res://scripts/camera_room.gd" id="15_camera_room"]
+
+[sub_resource type="RectangleShape2D" id="CameraRoomShape"]
+size = Vector2(480, 270)
+
+[sub_resource type="Curve2D" id="IntroCameraCurve"]
+_bake_interval = 8.0
 
 [node name="World" type="Node2D"]
 script = ExtResource("12_world_script")
@@ -74,15 +83,7 @@ navigation_enabled = false
 [node name="Player" parent="." instance=ExtResource("1_player7")]
 position = Vector2(96, 352)
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
-position = Vector2(0, -24)
-limit_left = 0
-limit_top = 0
-limit_right = 2048
-limit_bottom = 672
-limit_smoothed = true
-position_smoothing_enabled = true
-position_smoothing_speed = 6.0
+
 
 [node name="CoinStart" parent="." instance=ExtResource("8_coin")]
 position = Vector2(288, 320)
@@ -120,6 +121,38 @@ z_index = 12
 [node name="AcidPoolRight" parent="." instance=ExtResource("11_acid")]
 position = Vector2(1376, 560)
 z_index = 12
+
+[node name="Camera" type="Camera2D" parent="."]
+process_callback = 0
+limit_left = -64
+limit_top = 0
+limit_right = 2048
+limit_bottom = 672
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+script = ExtResource("13_game_camera")
+
+
+[node name="IntroPath" type="Path2D" parent="."]
+curve = SubResource("IntroCameraCurve")
+script = ExtResource("14_intro_camera")
+
+[node name="PathFollow2D" type="PathFollow2D" parent="IntroPath"]
+rotates = false
+loop = false
+
+[node name="CameraRoom" type="Area2D" parent="."]
+position = Vector2(1760, 320)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("15_camera_room")
+room_size = Vector2(480, 270)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CameraRoom"]
+shape = SubResource("CameraRoomShape")
+
+[node name="CameraTarget" type="Marker2D" parent="CameraRoom"]
+position = Vector2(0, -32)
 
 [node name="UI" type="CanvasLayer" parent="."]
 
